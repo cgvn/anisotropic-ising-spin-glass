@@ -1,0 +1,107 @@
+# Anisotropic Ising spin-glass RG
+
+This repository implements the bond transformations and the recoverable
+quenched-distribution renormalization-group calculation described in
+[K. Singh and A. P. Young, *Reentrant and Forward Phase Diagrams of the
+Anisotropic Three-Dimensional Ising Spin Glass* (arXiv:0802.0771v2)](https://arxiv.org/abs/0802.0771).
+
+## Implemented
+
+- Parallel bond moving: `K_eff = K1 + K2`.
+- Two-bond series decimation:
+  `K_eff = 0.5 log(cosh(K1 + K2) / cosh(K1 - K2))`, evaluated stably.
+- Binary initial disorder:
+  `P_u(K) = (1-p_u) delta(K-K_u) + p_u delta(K+K_u)`.
+- The paper's stated 12-operation, 27-input transformation for `Pxy'`.
+- The current interpretation of the 27-input `Pz'` graph in Figure 2.
+- Weighted signed-histogram distributions and capped deterministic convolutions.
+- Both signs of the Nishimori relation, `(1-p)/p = exp(±2K)`, and its inverse.
+- Phase-sink classification from the paper's signed-interaction mean table.
+
+The lower graph in Figure 2 is currently interpreted as four parallel
+branches, each with three series stages of two parallel bonds (`Pxy`, `Pz`,
+`Pxy`), plus one three-`Pz` series branch; these five branches are combined
+in parallel. The paper says only that `Pz'` uses 27 inputs in a different
+sequence dictated by this graph; it does not print an operation list.
+Therefore this `Pz'` sequencing is an unverified interpretation, not a
+confirmed transcription. It uses 27 inputs and passes an isotropic-limit
+test, but neither check uniquely verifies the anisotropic topology.
+
+The sink classifier uses numerical growth/zero thresholds and a minimum
+retained sign weight, because a finite empirical sample cannot literally
+reach the table's zero and infinite limits. These thresholds are numerical
+controls rather than values reported in the paper. Results near phase
+boundaries can depend on sample size, random seed, iteration limit, and these
+thresholds.
+
+## Distribution representations
+
+The package supports both equal-weight empirical samples and weighted signed
+histograms. The sample-based API remains available through
+`initial_binary_distribution`, `pxy_transform`, and `pz_transform`; it uses
+permutation or replacement sampling during convolutions.
+
+For weighted histograms, use `initial_binary_histogram` and the
+`pxy_histogram_transform` / `pz_histogram_transform` functions, or pass those
+histograms to `flow_to_sink`. Histogram convolutions enumerate all pairs when
+their product fits under the cap. Before a larger convolution, inputs are
+compressed using separate equal-width ranges for positive and negative
+interactions. Each bin stores the probability-weighted mean interaction and
+the sum of its probabilities; exact zeros remain separate. The outermost interactions on
+each sign whose combined probability is at most `tail_probability` are
+aggregated into one weighted-mean tail bin per sign (default `1e-12`). The
+default output cap is 90,000 histograms. When both signs occur, the bin budget
+is divided as evenly as possible between them.
+
+The 2008 paper specifies separate positive/negative binning,
+probability-weighted combination, and a 90,000-histogram cap. Its cited parent
+paper, [Hinczewski and Berker (2005)](https://arxiv.org/abs/cond-mat/0507293),
+adds that the grid merge preserves each cell's mean and standard deviation,
+shares points near cell boundaries proportionately between adjacent cells,
+and combines negligible out-of-grid tails. This implementation currently
+uses weighted-mean representatives: it does not preserve the within-bin
+standard deviation or proportionately share points near grid-cell boundaries.
+Its explicit `tail_probability` policy approximates the paper's out-of-grid
+tail aggregation, but the paper does not state a cutoff. The equal-width grid
+and balanced sign-bin budget are also implementation choices where the papers
+do not give enough numerical detail for exact reproduction. This deterministic
+implementation is therefore a signed-bin approximation, not the paper's full
+algorithm.
+
+For empirical samples, binary initialization uses the nearest representable
+negative-bond count. A convolution independently permutes each full input
+sample when it has `sample_size` entries; other input sizes are sampled with
+replacement. Pass an explicit `numpy.random.Generator` to each stochastic
+operation. For example, `numpy.random.default_rng(2026)` makes runs
+reproducible with the same NumPy version and the same sequence of calls.
+Changing sample size or call order changes subsequent random draws.
+
+## Run
+
+Requires Python 3.9+ and NumPy:
+
+```powershell
+python -m pip install -e .
+python -m unittest discover -s tests -v
+python examples\one_step.py
+python examples\reproduce_fig5_point.py
+python examples\nishimori_convergence.py
+python examples\fig5_fixed_pz_convergence.py
+python examples\recreate_fig5_top_left.py --output artifacts\fig5_top_left_recreated.png
+python examples\recreate_fig5_middle_left.py --output artifacts\fig5_middle_left_isotropic.png
+```
+
+The example performs one `Pxy` update for supplied `Pxy` and `Pz` samples.
+For the weighted-histogram path, initialize with
+`initial_binary_histogram(K, p)` and pass the resulting distributions to
+`flow_to_sink(..., max_histograms=90_000)`; no RNG or sample count is needed.
+`reproduce_fig5_point.py` finds a sink-change estimate along the top-left
+panel's Nishimori line using the full two-direction RG. It uses the 90,000
+sample cap, fixed seeds, and configurable-in-code sink thresholds; the
+printed bisection bracket does not include Monte Carlo or threshold error.
+`fig5_fixed_pz_convergence.py` instead holds \(p_z=0.1\), varies \(K_z\) with
+\(K_{xy}=K_z/2\), and keeps \(P_{xy}\) on its plus Nishimori branch. It reports
+count-sweep differences against the 1,000,000-sample estimate, not statistical
+confidence intervals or exact critical-point errors.
+The phase-map script needs the optional `plot` extra (`pip install -e ".[plot]"`)
+and renders a coarse empirical-RG grid, not the paper's original binned data.
