@@ -89,6 +89,9 @@ python examples\nishimori_convergence.py
 python examples\fig5_fixed_pz_convergence.py
 python examples\recreate_fig5_top_left.py --output artifacts\fig5_top_left_recreated.png
 python examples\recreate_fig5_middle_left.py --output artifacts\fig5_middle_left_isotropic.png
+python examples\recreate_fig3_top_insets.py
+python examples\fig3_r5_distribution_progression.py
+python examples\fig3_r5_sg_fixed_distribution.py
 ```
 
 The example performs one `Pxy` update for supplied `Pxy` and `Pz` samples.
@@ -105,3 +108,23 @@ count-sweep differences against the 1,000,000-sample estimate, not statistical
 confidence intervals or exact critical-point errors.
 The phase-map script needs the optional `plot` extra (`pip install -e ".[plot]"`)
 and renders a coarse empirical-RG grid, not the paper's original binned data.
+
+`recreate_fig3_top_insets.py` searches the F/SG boundary across R0 and R1-R10
+for the isotropically mixed and transverse Fig. 3 top insets. It uses the
+paper's 90,000-histogram cap by default, deterministic weighted histograms,
+and eight p-bisection steps over each inset's full displayed concentration
+range. Paper p references are digitized from the plotted curves. R0 uses
+finite `Kxy=100000`, `Kz=50000` as a zero-temperature approximation; its
+growth threshold is scaled to avoid classifying the large bare coupling as a
+sink. The `Pz'` topology and histogram binning remain approximate, so these
+searches are numerical comparisons rather than exact reproduction.
+`fig3_r5_distribution_progression.py` follows the weighted distributions
+step-by-step at the final R5 F-side and SG-side bisection brackets in both
+top panels. It plots signed-log probability-mass heatmaps for `Pxy` and `Pz`.
+`fig3_r5_sg_fixed_distribution.py` continues both R5 SG-side cases for 30
+steps. It reports KL divergence both before and after normalizing each
+distribution by its mean absolute coupling; the latter isolates shape changes
+from the SG strong-coupling runaway. It also reports Jensen-Shannon and
+one-dimensional Wasserstein distances on common signed-log bins. The saved
+R5 progression and 30-step stability results are documented in
+`results/fig3_r5_sg_distribution_stability.md`.
