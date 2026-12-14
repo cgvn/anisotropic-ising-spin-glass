@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import math
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -25,6 +26,8 @@ PSEUDOCOUNT = 1e-12
 METRIC_EDGES = np.linspace(-30.0, 30.0, 601)
 MAGNITUDE_EDGES = np.linspace(0.0, 30.0, 601)
 MAGNITUDE_STEPS = (29, 30)
+SIGNED_PLOT_TAIL_PROBABILITY = 1e-3
+SIGNED_PLOT_BINS = 501
 
 CASES = (
     {
@@ -106,6 +109,68 @@ def _normalized_magnitude_bins(distribution, *, smooth):
         masses += PSEUDOCOUNT
     masses /= float(np.sum(masses))
     return masses, mean_abs_k
+
+
+def _weighted_quantile(values, weights, quantile):
+    order = np.argsort(values)
+    sorted_values = values[order]
+    cumulative = np.cumsum(weights[order]) / float(np.sum(weights))
+    index = min(int(np.searchsorted(cumulative, quantile, side="left")), len(values) - 1)
+    return float(sorted_values[index])
+
+
+def _gaussian_fit(values, weights, edges):
+    normalized_weights = weights / float(np.sum(weights))
+    mean = float(np.sum(values * normalized_weights))
+    centered = values - mean
+    variance = float(np.sum(centered**2 * normalized_weights))
+    sigma = math.sqrt(variance)
+    if sigma <= 0.0:
+        raise ValueError("cannot fit a Gaussian to a zero-width distribution")
+
+    skewness = float(
+        np.sum(centered**3 * normalized_weights) / sigma**3
+    )
+    excess_kurtosis = float(
+        np.sum(centered**4 * normalized_weights) / variance**2 - 3.0
+    )
+    empirical_bins = np.histogram(values, bins=edges, weights=normalized_weights)[0]
+    empirical = np.concatenate(
+        (
+            [np.sum(normalized_weights[values < edges[0]])],
+            empirical_bins,
+            [np.sum(normalized_weights[values > edges[-1]])],
+        )
+    )
+
+    normal_cdf = np.array(
+        [
+            0.5
+            * (
+                1.0
+                + math.erf((edge - mean) / (sigma * math.sqrt(2.0)))
+            )
+            for edge in edges
+        ]
+    )
+    gaussian = np.concatenate(
+        ([normal_cdf[0]], np.diff(normal_cdf), [1.0 - normal_cdf[-1]])
+    )
+    outside_mass = float(empirical[0] + empirical[-1])
+    empirical += PSEUDOCOUNT
+    gaussian += PSEUDOCOUNT
+    empirical /= float(np.sum(empirical))
+    gaussian /= float(np.sum(gaussian))
+    return {
+        "mean": mean,
+        "sigma": sigma,
+        "skewness": skewness,
+        "excess_kurtosis": excess_kurtosis,
+        "empirical": empirical,
+        "gaussian": gaussian,
+        "js_to_gaussian": _jensen_shannon(empirical, gaussian),
+        "outside_mass": outside_mass,
+    }
 
 
 def _distribution_summary(distribution):
@@ -534,6 +599,118 @@ def _save_normalized_magnitude_metric_plot(traces, path):
     print("Saved {}".format(path))
 
 
+def _save_signed_gaussian_plots(traces, output_dir, summary_csv):
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    summaries = []
+
+    for trace in traces:
+        figure, axes = plt.subplots(
+            1, 2, figsize=(12.0, 4.8), constrained_layout=True
+        )
+        for axis, key, label in (
+            (axes[0], "xy", r"$P_{xy}$"),
+            (axes[1], "z", r"$P_z$"),
+        ):
+            normalized = {}
+            for step in MAGNITUDE_STEPS:
+                distribution = trace["magnitude_snapshots"][step][key]
+                mean_abs_k = float(
+                    np.sum(np.abs(distribution.values) * distribution.weights)
+                    / np.sum(distribution.weights)
+                )
+                normalized[step] = (
+                    distribution.values / mean_abs_k,
+                    distribution.weights,
+                )
+            limit = max(
+                _weighted_quantile(
+                    np.abs(values),
+                    weights,
+                    1.0 - SIGNED_PLOT_TAIL_PROBABILITY,
+                )
+                for values, weights in normalized.values()
+            )
+            limit = max(float(limit), 1e-6)
+            edges = np.linspace(-limit, limit, SIGNED_PLOT_BINS)
+            centers = 0.5 * (edges[:-1] + edges[1:])
+
+            for step in MAGNITUDE_STEPS:
+                values, weights = normalized[step]
+                fit = _gaussian_fit(values, weights, edges)
+                empirical = fit["empirical"][1:-1]
+                gaussian = fit["gaussian"][1:-1]
+                color = "tab:blue" if step == 29 else "tab:orange"
+                for series, linestyle, label_suffix in (
+                    (empirical, "-", "RG"),
+                    (gaussian, "--", "Gaussian"),
+                ):
+                    visible = series > 0.0
+                    axis.plot(
+                        centers[visible],
+                        series[visible],
+                        color=color,
+                        linestyle=linestyle,
+                        drawstyle="steps-mid",
+                        label="{} {} (JS={:.3g})".format(
+                            label_suffix, step, fit["js_to_gaussian"]
+                        )
+                        if label_suffix == "Gaussian"
+                        else "{} {}".format(label_suffix, step),
+                    )
+
+                summaries.append(
+                    {
+                        "case": trace["case"]["name"],
+                        "direction": key,
+                        "step": step,
+                        "mean_normalized_K": fit["mean"],
+                        "sigma_normalized_K": fit["sigma"],
+                        "skewness": fit["skewness"],
+                        "excess_kurtosis": fit["excess_kurtosis"],
+                        "js_to_fitted_gaussian": fit["js_to_gaussian"],
+                        "plot_limit_abs_normalized_K": limit,
+                        "empirical_mass_outside_plot": fit["outside_mass"],
+                    }
+                )
+
+            axis.axvline(0.0, color="black", linewidth=0.7, alpha=0.5)
+            axis.set_xlim(-limit, limit)
+            axis.set_yscale("log")
+            axis.set_xlabel(r"$K/\langle|K|\rangle$")
+            axis.set_ylabel("Probability mass per linear bin")
+            axis.set_title("{} (central {:.1f}% shown)".format(label, 100 * (1 - SIGNED_PLOT_TAIL_PROBABILITY)))
+            axis.grid(alpha=0.25, which="both")
+            axis.legend(fontsize=7)
+
+        figure.suptitle(
+            "{}: signed normalized distributions and Gaussian fits "
+            "(steps 29 and 30)".format(trace["case"]["name"])
+        )
+        filename = trace["case"]["name"].lower().replace(" ", "_")
+        path = output_dir / "fig3_r5_{}_signed_normalized_gaussian.png".format(
+            filename
+        )
+        figure.savefig(path, dpi=180, bbox_inches="tight")
+        plt.close(figure)
+        print("Saved {}".format(path))
+
+    summary_csv = Path(summary_csv)
+    summary_csv.parent.mkdir(parents=True, exist_ok=True)
+    with summary_csv.open("w", newline="") as output:
+        writer = csv.DictWriter(output, fieldnames=list(summaries[0]))
+        writer.writeheader()
+        writer.writerows(summaries)
+    print("Saved {}".format(summary_csv))
+    for row in summaries:
+        print(
+            "{case} {direction} step {step}: mean={mean_normalized_K:.4g} "
+            "sigma={sigma_normalized_K:.4g} skew={skewness:.4g} "
+            "excess-kurtosis={excess_kurtosis:.4g} "
+            "JS-to-Gaussian={js_to_fitted_gaussian:.4g}".format(**row)
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--max-histograms", type=int, default=MAX_HISTOGRAMS)
@@ -551,6 +728,15 @@ def main():
     parser.add_argument(
         "--normalized-magnitude-metric-plot",
         default="artifacts/fig3_r5_sg_normalized_absK_metrics.png",
+    )
+    parser.add_argument(
+        "--signed-linear-plot-dir",
+        default="artifacts",
+        help="directory for signed K/<|K|> plots with Gaussian fits",
+    )
+    parser.add_argument(
+        "--gaussian-fit-csv",
+        default="results/fig3_r5_sg_gaussian_fit.csv",
     )
     args = parser.parse_args()
     if args.max_histograms < 1:
@@ -593,6 +779,9 @@ def main():
     _save_normalized_magnitude_overlays(traces, args.magnitude_plot_dir)
     _save_normalized_magnitude_metric_plot(
         traces, args.normalized_magnitude_metric_plot
+    )
+    _save_signed_gaussian_plots(
+        traces, args.signed_linear_plot_dir, args.gaussian_fit_csv
     )
     for trace in traces:
         print("\n{} final 5 metric steps:".format(trace["case"]["name"]))

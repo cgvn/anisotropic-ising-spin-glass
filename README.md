@@ -128,7 +128,9 @@ from the SG strong-coupling runaway. It also reports Jensen-Shannon and
 one-dimensional Wasserstein distances on common signed-log bins, and creates
 separate step-29/30 overlays of \(|K|/\langle|K|\rangle\) for each R5 SG case,
 with adjacent-step KL, JS, and Wasserstein metrics for the normalized
-magnitude distributions. The saved R5 progression and 30-step stability
-results are documented in `results/fig3_r5_sg_distribution_stability.md`.
+magnitude distributions. It also creates signed linear-axis plots of
+\(K/\langle|K|\rangle\) with moment-matched Gaussian fits; the log-axis plots
+are retained. The saved R5 progression and 30-step stability results are
+documented in `results/fig3_r5_sg_distribution_stability.md`.
 The discussion of the small-\(|K|\) tail variability and all associated R5
 plots is captured in `results/discussion.md`.

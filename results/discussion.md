@@ -2,7 +2,8 @@
 
 This note records the full R5 discussion: the two Fig. 3 top-inset boundary
 cases, their F/SG distribution flows, the 30-step SG stability comparison,
-and the step-29/30 absolute-coupling overlays.
+the step-29/30 absolute-coupling overlays, mean-|K| normalization, and the
+Gaussian-fit check.
 
 ## Cases and boundary flows
 
@@ -104,12 +105,39 @@ deterministic weighted histograms. Histogram compression and finite bin
 resolution may affect low-probability bins, and this analysis does not
 separate those numerical effects from true tail evolution.
 
+## Are the normalized fixed distributions Gaussian?
+
+To keep both signs visible, the signed distributions were plotted on a linear
+axis \(K/\langle|K|\rangle\), with step-29 and step-30 curves and a
+moment-matched Gaussian for each \(P_{xy}\) and \(P_z\) distribution. The
+existing log-axis plots were kept. The signed plots show the central 99.9%
+of the absolute normalized coupling; the fit and JS comparison include
+overflow bins for the tails.
+
+![Mixed R5 signed normalized distributions with Gaussian fits](fig3_r5_mixed_sg_signed_normalized_gaussian.png)
+
+![Transverse R5 signed normalized distributions with Gaussian fits](fig3_r5_transverse_sg_signed_normalized_gaussian.png)
+
+Across both R5 cases, both directions, and steps 29–30, fitted means are
+within \(2.4\times10^{-7}\) of zero; standard deviations range from 1.26236
+to 1.26241. Skewness is negligible, excess kurtosis is approximately 0.1611,
+and binned JS divergence from the fitted Gaussian is 0.0029–0.0063 nats.
+The SG fixed shapes are therefore approximately Gaussian at this resolution,
+with modestly heavier tails than a Gaussian, not exactly Gaussian. For a
+zero-mean Gaussian normalized to unit mean absolute value, the expected
+standard deviation is \(\sqrt{\pi/2}\approx1.2533\), close to but below the
+observed value.
+
+No sampling-based normality p-value is reported: the weighted histogram
+calculation is deterministic. The fit summary is saved in
+`fig3_r5_sg_gaussian_fit.csv`.
+
 ## Reproducibility and limitations
 
 Run the stability and overlay calculation with:
 
 ```powershell
-python examples\fig3_r5_sg_fixed_distribution.py --metric-csv results\fig3_r5_sg_stability.csv --distribution-plot results\fig3_r5_sg_normalized_distributions.png --metric-plot results\fig3_r5_sg_metrics.png --magnitude-plot-dir results --normalized-magnitude-metric-plot results\fig3_r5_sg_normalized_absK_metrics.png
+python examples\fig3_r5_sg_fixed_distribution.py --metric-csv results\fig3_r5_sg_stability.csv --distribution-plot results\fig3_r5_sg_normalized_distributions.png --metric-plot results\fig3_r5_sg_metrics.png --magnitude-plot-dir results --normalized-magnitude-metric-plot results\fig3_r5_sg_normalized_absK_metrics.png --signed-linear-plot-dir results --gaussian-fit-csv results\fig3_r5_sg_gaussian_fit.csv
 ```
 
 KL and JS use smoothed common signed-log histograms spanning \([-30,30]\)

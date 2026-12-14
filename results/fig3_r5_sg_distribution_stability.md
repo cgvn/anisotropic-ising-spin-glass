@@ -103,12 +103,40 @@ they do not establish an exact fixed point.
 
 ![Normalized-magnitude KL, JS, and Wasserstein distances through 30 steps](fig3_r5_sg_normalized_absK_metrics.png)
 
+### Signed \(K/\langle|K|\rangle\) distributions and Gaussian comparison
+
+The new linear-axis plots retain the sign of each coupling and overlay steps
+29 and 30 with a moment-matched Gaussian for each direction. Existing
+log-axis plots remain unchanged. The plotted view shows the central 99.9% of
+the normalized absolute coupling; the fit and the binned Jensen-Shannon
+comparison include the empirical overflow tails.
+
+![Mixed R5 signed normalized distributions with Gaussian fits](fig3_r5_mixed_sg_signed_normalized_gaussian.png)
+
+![Transverse R5 signed normalized distributions with Gaussian fits](fig3_r5_transverse_sg_signed_normalized_gaussian.png)
+
+Across both steps, both R5 cases, and both directions, the fitted means range
+from \(-2.4\times10^{-7}\) to \(2.1\times10^{-7}\), and the fitted standard
+deviations range from 1.26236 to 1.26241. Skewness is near zero
+(\(-3.6\times10^{-6}\) to \(1.04\times10^{-5}\)); excess kurtosis is about
+0.1611. The binned JS divergence from the moment-matched Gaussian is
+0.0029–0.0063 nats. The normalized distributions are therefore close to
+Gaussian in the plotted central range, but not exactly Gaussian: the positive
+excess kurtosis indicates modestly heavier tails. The normalized variable
+has unit mean absolute value, so an exact zero-mean Gaussian would
+have \(\sigma=\sqrt{\pi/2}\approx1.2533\), slightly below the measured value.
+
+This is a distributional comparison, not a statistical normality test:
+weighted histogram states are deterministic, so sampling-based p-values would
+not be justified. Fit parameters, skewness, kurtosis, visible range, and JS
+values are saved in `fig3_r5_sg_gaussian_fit.csv`.
+
 The per-step metrics are in `fig3_r5_sg_stability.csv`; phase, coupling scale,
 and sign-mass summaries are in `fig3_r5_sg_stability_step_summaries.csv`.
 Reproduce the stability outputs with:
 
 ```powershell
-python examples\fig3_r5_sg_fixed_distribution.py --metric-csv results\fig3_r5_sg_stability.csv --distribution-plot results\fig3_r5_sg_normalized_distributions.png --metric-plot results\fig3_r5_sg_metrics.png --magnitude-plot-dir results --normalized-magnitude-metric-plot results\fig3_r5_sg_normalized_absK_metrics.png
+python examples\fig3_r5_sg_fixed_distribution.py --metric-csv results\fig3_r5_sg_stability.csv --distribution-plot results\fig3_r5_sg_normalized_distributions.png --metric-plot results\fig3_r5_sg_metrics.png --magnitude-plot-dir results --normalized-magnitude-metric-plot results\fig3_r5_sg_normalized_absK_metrics.png --signed-linear-plot-dir results --gaussian-fit-csv results\fig3_r5_sg_gaussian_fit.csv
 ```
 
 ## Method and limitations
