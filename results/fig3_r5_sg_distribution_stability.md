@@ -108,8 +108,10 @@ they do not establish an exact fixed point.
 The new linear-axis plots retain the sign of each coupling and overlay steps
 29 and 30 with a moment-matched Gaussian for each direction. Existing
 log-axis plots remain unchanged. The plotted view shows the central 99.9% of
-the normalized absolute coupling; the fit and the binned Jensen-Shannon
-comparison include the empirical overflow tails.
+the normalized absolute coupling using 300 equal-width \(K/\langle|K|\rangle\)
+bins. RG curves use blue and orange; Gaussian fits use dashed green and
+dash-dot purple. The fit and the binned Jensen-Shannon comparison include the
+empirical overflow tails.
 
 ![Mixed R5 signed normalized distributions with Gaussian fits](fig3_r5_mixed_sg_signed_normalized_gaussian.png)
 
@@ -119,10 +121,10 @@ Across both steps, both R5 cases, and both directions, the fitted means range
 from \(-2.4\times10^{-7}\) to \(2.1\times10^{-7}\), and the fitted standard
 deviations range from 1.26236 to 1.26241. Skewness is near zero
 (\(-3.6\times10^{-6}\) to \(1.04\times10^{-5}\)); excess kurtosis is about
-0.1611. The binned JS divergence from the moment-matched Gaussian is
-0.0029–0.0063 nats. The normalized distributions are therefore close to
-Gaussian in the plotted central range, but not exactly Gaussian: the positive
-excess kurtosis indicates modestly heavier tails. The normalized variable
+0.1611. With the coarser bins, the binned JS divergence from the
+moment-matched Gaussian is 0.00258–0.00338 nats. The normalized distributions
+are therefore close to Gaussian in the plotted central range, but not exactly
+Gaussian: the positive excess kurtosis indicates modestly heavier tails. The normalized variable
 has unit mean absolute value, so an exact zero-mean Gaussian would
 have \(\sigma=\sqrt{\pi/2}\approx1.2533\), slightly below the measured value.
 

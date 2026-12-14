@@ -111,8 +111,9 @@ To keep both signs visible, the signed distributions were plotted on a linear
 axis \(K/\langle|K|\rangle\), with step-29 and step-30 curves and a
 moment-matched Gaussian for each \(P_{xy}\) and \(P_z\) distribution. The
 existing log-axis plots were kept. The signed plots show the central 99.9%
-of the absolute normalized coupling; the fit and JS comparison include
-overflow bins for the tails.
+of the absolute normalized coupling in 300 equal-width bins. Step 29/30 data
+are blue/orange; their Gaussian fits use dashed green/dash-dot purple. The fit
+and JS comparison include overflow bins for the tails.
 
 ![Mixed R5 signed normalized distributions with Gaussian fits](fig3_r5_mixed_sg_signed_normalized_gaussian.png)
 
@@ -121,7 +122,7 @@ overflow bins for the tails.
 Across both R5 cases, both directions, and steps 29–30, fitted means are
 within \(2.4\times10^{-7}\) of zero; standard deviations range from 1.26236
 to 1.26241. Skewness is negligible, excess kurtosis is approximately 0.1611,
-and binned JS divergence from the fitted Gaussian is 0.0029–0.0063 nats.
+and binned JS divergence from the fitted Gaussian is 0.00258–0.00338 nats.
 The SG fixed shapes are therefore approximately Gaussian at this resolution,
 with modestly heavier tails than a Gaussian, not exactly Gaussian. For a
 zero-mean Gaussian normalized to unit mean absolute value, the expected

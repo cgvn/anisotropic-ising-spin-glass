@@ -27,7 +27,7 @@ METRIC_EDGES = np.linspace(-30.0, 30.0, 601)
 MAGNITUDE_EDGES = np.linspace(0.0, 30.0, 601)
 MAGNITUDE_STEPS = (29, 30)
 SIGNED_PLOT_TAIL_PROBABILITY = 1e-3
-SIGNED_PLOT_BINS = 501
+SIGNED_PLOT_BINS = 301
 
 CASES = (
     {
@@ -640,10 +640,16 @@ def _save_signed_gaussian_plots(traces, output_dir, summary_csv):
                 fit = _gaussian_fit(values, weights, edges)
                 empirical = fit["empirical"][1:-1]
                 gaussian = fit["gaussian"][1:-1]
-                color = "tab:blue" if step == 29 else "tab:orange"
-                for series, linestyle, label_suffix in (
-                    (empirical, "-", "RG"),
-                    (gaussian, "--", "Gaussian"),
+                empirical_color = "tab:blue" if step == 29 else "tab:orange"
+                gaussian_color = "tab:green" if step == 29 else "tab:purple"
+                for series, color, linestyle, label_suffix in (
+                    (empirical, empirical_color, "-", "RG"),
+                    (
+                        gaussian,
+                        gaussian_color,
+                        "--" if step == 29 else "-.",
+                        "Gaussian",
+                    ),
                 ):
                     visible = series > 0.0
                     axis.plot(
@@ -651,7 +657,7 @@ def _save_signed_gaussian_plots(traces, output_dir, summary_csv):
                         series[visible],
                         color=color,
                         linestyle=linestyle,
-                        drawstyle="steps-mid",
+                        drawstyle="steps-mid" if label_suffix == "RG" else "default",
                         label="{} {} (JS={:.3g})".format(
                             label_suffix, step, fit["js_to_gaussian"]
                         )
