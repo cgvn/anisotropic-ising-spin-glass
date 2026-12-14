@@ -110,10 +110,11 @@ separate those numerical effects from true tail evolution.
 To keep both signs visible, the signed distributions were plotted on a linear
 axis \(K/\langle|K|\rangle\), with step-29 and step-30 curves and a
 moment-matched Gaussian for each \(P_{xy}\) and \(P_z\) distribution. The
-existing log-axis plots were kept. The signed plots show the central 99.9%
-of the absolute normalized coupling in 300 equal-width bins. Step 29/30 data
-are blue/orange; their Gaussian fits use dashed green/dash-dot purple. The fit
-and JS comparison include overflow bins for the tails.
+existing log-axis plots were kept. After the first signed plots looked noisy
+at 500 bins, they were coarsened to 300 equal-width bins over the central
+99.9% of the absolute normalized coupling. Step 29/30 data are blue/orange;
+their Gaussian fits use dashed green/dash-dot purple. The fit and JS
+comparison include overflow bins for the tails.
 
 ![Mixed R5 signed normalized distributions with Gaussian fits](fig3_r5_mixed_sg_signed_normalized_gaussian.png)
 
