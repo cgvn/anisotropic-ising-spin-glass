@@ -129,3 +129,5 @@ one-dimensional Wasserstein distances on common signed-log bins, and creates
 separate overlays of the raw \(|K|\) distributions at steps 29 and 30 for each
 R5 SG case. The saved R5 progression and 30-step stability results are
 documented in `results/fig3_r5_sg_distribution_stability.md`.
+The discussion of the small-\(|K|\) tail variability and all associated R5
+plots is captured in `results/discussion.md`.
