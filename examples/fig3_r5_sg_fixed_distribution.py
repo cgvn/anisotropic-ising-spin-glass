@@ -23,6 +23,8 @@ MIN_SIGN_FRACTION = 1e-3
 TAIL_PROBABILITY = 1e-12
 PSEUDOCOUNT = 1e-12
 METRIC_EDGES = np.linspace(-30.0, 30.0, 601)
+MAGNITUDE_EDGES = np.linspace(0.0, 30.0, 601)
+MAGNITUDE_STEPS = (29, 30)
 
 CASES = (
     {
@@ -134,6 +136,7 @@ def trace_case(case, *, max_histograms=MAX_HISTOGRAMS):
     raw_z = []
     shape_xy = []
     shape_z = []
+    magnitude_snapshots = {}
 
     for step in range(RG_STEPS + 1):
         phase = classify_phase_sink(
@@ -173,6 +176,8 @@ def trace_case(case, *, max_histograms=MAX_HISTOGRAMS):
                 _distribution_summary(pz),
             )
         )
+        if step in MAGNITUDE_STEPS:
+            magnitude_snapshots[step] = {"xy": pxy, "z": pz}
 
         if step < RG_STEPS:
             pxy, pz = rg_step(
@@ -231,6 +236,7 @@ def trace_case(case, *, max_histograms=MAX_HISTOGRAMS):
         "metrics": metrics,
         "shape_xy": np.asarray(shape_xy),
         "shape_z": np.asarray(shape_z),
+        "magnitude_snapshots": magnitude_snapshots,
     }
 
 
@@ -372,6 +378,64 @@ def _save_metric_plot(traces, path):
     print("Saved {}".format(path))
 
 
+def _save_magnitude_overlays(traces, output_dir):
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    centers = 0.5 * (MAGNITUDE_EDGES[:-1] + MAGNITUDE_EDGES[1:])
+
+    for trace in traces:
+        figure, axes = plt.subplots(1, 2, figsize=(12.0, 4.5), constrained_layout=True)
+        for axis, key, label in (
+            (axes[0], "xy", r"$P_{xy}(|K|)$"),
+            (axes[1], "z", r"$P_z(|K|)$"),
+        ):
+            plotted_range = []
+            for step in MAGNITUDE_STEPS:
+                distribution = trace["magnitude_snapshots"][step][key]
+                coordinates = np.log10(1.0 + np.abs(distribution.values))
+                masses = np.histogram(
+                    coordinates,
+                    bins=MAGNITUDE_EDGES,
+                    weights=distribution.weights,
+                )[0]
+                masses /= float(np.sum(distribution.weights))
+                positive = masses > 0.0
+                visible_tail = masses >= 1e-12
+                if np.any(visible_tail):
+                    plotted_range.append(float(centers[visible_tail][-1]))
+                mean_abs_k = float(
+                    np.sum(np.abs(distribution.values) * distribution.weights)
+                    / np.sum(distribution.weights)
+                )
+                axis.plot(
+                    centers[positive],
+                    masses[positive],
+                    drawstyle="steps-mid",
+                    label="Step {} (mean |K|={:.4g})".format(step, mean_abs_k),
+                )
+            axis.set_yscale("log")
+            axis.set_xlim(
+                MAGNITUDE_EDGES[0],
+                min(MAGNITUDE_EDGES[-1], max(plotted_range, default=1.0) + 0.25),
+            )
+            axis.set_xlabel(r"$\log_{10}(1+|K|)$")
+            axis.set_ylabel("Probability mass per log bin")
+            axis.set_title(label)
+            axis.grid(alpha=0.25, which="both")
+            axis.legend(fontsize=8)
+
+        figure.suptitle(
+            "{}: |K| distributions at RG steps 29 and 30".format(
+                trace["case"]["name"]
+            )
+        )
+        filename = trace["case"]["name"].lower().replace(" ", "_")
+        path = output_dir / "fig3_r5_{}_absK_overlay.png".format(filename)
+        figure.savefig(path, dpi=180, bbox_inches="tight")
+        plt.close(figure)
+        print("Saved {}".format(path))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--max-histograms", type=int, default=MAX_HISTOGRAMS)
@@ -381,6 +445,11 @@ def main():
         default="artifacts/fig3_r5_sg_normalized_distributions.png",
     )
     parser.add_argument("--metric-plot", default="artifacts/fig3_r5_sg_metrics.png")
+    parser.add_argument(
+        "--magnitude-plot-dir",
+        default="artifacts",
+        help="directory for separate step-29/30 |K| overlay plots",
+    )
     args = parser.parse_args()
     if args.max_histograms < 1:
         parser.error("--max-histograms must be positive")
@@ -419,6 +488,7 @@ def main():
     _save_csv(traces, args.metric_csv)
     _save_distribution_plot(traces, args.distribution_plot)
     _save_metric_plot(traces, args.metric_plot)
+    _save_magnitude_overlays(traces, args.magnitude_plot_dir)
     for trace in traces:
         print("\n{} final 5 metric steps:".format(trace["case"]["name"]))
         for row in trace["metrics"][-5:]:

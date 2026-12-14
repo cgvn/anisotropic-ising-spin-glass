@@ -125,6 +125,7 @@ top panels. It plots signed-log probability-mass heatmaps for `Pxy` and `Pz`.
 steps. It reports KL divergence both before and after normalizing each
 distribution by its mean absolute coupling; the latter isolates shape changes
 from the SG strong-coupling runaway. It also reports Jensen-Shannon and
-one-dimensional Wasserstein distances on common signed-log bins. The saved
-R5 progression and 30-step stability results are documented in
-`results/fig3_r5_sg_distribution_stability.md`.
+one-dimensional Wasserstein distances on common signed-log bins, and creates
+separate overlays of the raw \(|K|\) distributions at steps 29 and 30 for each
+R5 SG case. The saved R5 progression and 30-step stability results are
+documented in `results/fig3_r5_sg_distribution_stability.md`.

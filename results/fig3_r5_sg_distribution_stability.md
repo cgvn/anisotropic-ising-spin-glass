@@ -56,12 +56,25 @@ scale/runaway evolution.
 
 ![KL, JS, and Wasserstein diagnostics through RG step 30](fig3_r5_sg_metrics.png)
 
+The following plots overlay the raw \(|K|\) distributions at steps 29 and 30
+separately for the mixed and transverse R5 cases. The plotted coordinate is
+\(\log_{10}(1+|K|)\), and each curve is probability mass per equal-width log
+bin; vertical scale is logarithmic to show the low-mass tails. The coupling
+scale rises from about 50,340 to 65,735 in the mixed case and from 74,050 to
+96,699 in the transverse case. The dominant mass profiles overlap closely but
+shift toward larger \(|K|\); thin low-mass tails retain more bin-to-bin
+variation.
+
+![Mixed R5 SG absolute-coupling distributions at steps 29 and 30](fig3_r5_mixed_sg_absK_overlay.png)
+
+![Transverse R5 SG absolute-coupling distributions at steps 29 and 30](fig3_r5_transverse_sg_absK_overlay.png)
+
 The per-step metrics are in `fig3_r5_sg_stability.csv`; phase, coupling scale,
 and sign-mass summaries are in `fig3_r5_sg_stability_step_summaries.csv`.
 Reproduce the stability outputs with:
 
 ```powershell
-python examples\fig3_r5_sg_fixed_distribution.py --metric-csv results\fig3_r5_sg_stability.csv --distribution-plot results\fig3_r5_sg_normalized_distributions.png --metric-plot results\fig3_r5_sg_metrics.png
+python examples\fig3_r5_sg_fixed_distribution.py --metric-csv results\fig3_r5_sg_stability.csv --distribution-plot results\fig3_r5_sg_normalized_distributions.png --metric-plot results\fig3_r5_sg_metrics.png --magnitude-plot-dir results
 ```
 
 ## Method and limitations
