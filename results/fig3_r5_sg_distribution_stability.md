@@ -63,26 +63,63 @@ bin; vertical scale is logarithmic to show the low-mass tails. The coupling
 scale rises from about 50,340 to 65,735 in the mixed case and from 74,050 to
 96,699 in the transverse case. The dominant mass profiles overlap closely but
 shift toward larger \(|K|\); thin low-mass tails retain more bin-to-bin
-variation.
+variation. This raw-coordinate view includes the expected growth in overall
+scale and should not by itself be read as a change in fixed-distribution
+shape.
 
 ![Mixed R5 SG absolute-coupling distributions at steps 29 and 30](fig3_r5_mixed_sg_absK_overlay.png)
 
 ![Transverse R5 SG absolute-coupling distributions at steps 29 and 30](fig3_r5_transverse_sg_absK_overlay.png)
+
+### Comparing scale-normalized magnitudes
+
+To remove the expected amplitude growth, each snapshot is now normalized by
+its own mean absolute coupling before comparing magnitudes:
+\(|K|/\langle|K|\rangle\). Each plot uses
+\(\log_{10}(1+|K|/\langle|K|\rangle)\); the step-29 and step-30 curves nearly
+overlap throughout the visible range, including the low-magnitude portion.
+This substantially reduces the apparent tail variability in the raw
+\(|K|\) overlays.
+
+![Mixed R5 SG normalized magnitudes at steps 29 and 30](fig3_r5_mixed_sg_normalized_absK_overlay.png)
+
+![Transverse R5 SG normalized magnitudes at steps 29 and 30](fig3_r5_transverse_sg_normalized_absK_overlay.png)
+
+For the normalized absolute-magnitude histograms, metrics compare step \(n\)
+with \(n-1\). Values below are for step 30:
+
+| Case | KL \(P_{xy}/P_z\) (nats) | JS \(P_{xy}/P_z\) (nats) | \(W_1\) \(P_{xy}/P_z\) |
+|---|---:|---:|---:|
+| Mixed | \(2.714\times10^{-5}/2.202\times10^{-4}\) | \(6.783\times10^{-6}/5.483\times10^{-5}\) | \(2.263\times10^{-4}/4.597\times10^{-4}\) |
+| Transverse | \(8.017\times10^{-5}/5.437\times10^{-5}\) | \(2.001\times10^{-5}/1.360\times10^{-5}\) | \(2.805\times10^{-4}/2.212\times10^{-4}\) |
+
+Across steps 16–30, median normalized-magnitude KL values were
+\(1.373\times10^{-4}/2.202\times10^{-4}\) for mixed \(P_{xy}/P_z\) and
+\(8.017\times10^{-5}/8.550\times10^{-5}\) for transverse \(P_{xy}/P_z\).
+Median JS values were at most \(5.483\times10^{-5}\), and median \(W_1\)
+values were at most \(4.597\times10^{-4}\) in the normalized log-magnitude
+coordinate. These residual changes are small at the histogram resolution;
+they do not establish an exact fixed point.
+
+![Normalized-magnitude KL, JS, and Wasserstein distances through 30 steps](fig3_r5_sg_normalized_absK_metrics.png)
 
 The per-step metrics are in `fig3_r5_sg_stability.csv`; phase, coupling scale,
 and sign-mass summaries are in `fig3_r5_sg_stability_step_summaries.csv`.
 Reproduce the stability outputs with:
 
 ```powershell
-python examples\fig3_r5_sg_fixed_distribution.py --metric-csv results\fig3_r5_sg_stability.csv --distribution-plot results\fig3_r5_sg_normalized_distributions.png --metric-plot results\fig3_r5_sg_metrics.png --magnitude-plot-dir results
+python examples\fig3_r5_sg_fixed_distribution.py --metric-csv results\fig3_r5_sg_stability.csv --distribution-plot results\fig3_r5_sg_normalized_distributions.png --metric-plot results\fig3_r5_sg_metrics.png --magnitude-plot-dir results --normalized-magnitude-metric-plot results\fig3_r5_sg_normalized_absK_metrics.png
 ```
 
 ## Method and limitations
 
 KL and JS use smoothed, common signed-log bins spanning \([-30,30]\) with
 600 bins and a \(10^{-12}\) pseudocount. \(W_1\) uses the same coordinate
-grid. The trajectories use deterministic weighted histograms with the
-90,000-histogram cap; histogram compression and finite metric resolution
-limit the precision of small late-step divergences. The \(P'_z\) topology is
-still an unverified interpretation, so these results do not establish exact
-reproduction of the paper's SG fixed distributions or phase diagram.
+grid. The normalized-magnitude metrics use 600 bins over
+\(\log_{10}(1+|K|/\langle|K|\rangle)\in[0,30]\), also with a
+\(10^{-12}\) pseudocount for KL and JS. The trajectories use deterministic
+weighted histograms with the 90,000-histogram cap; histogram compression and
+finite metric resolution limit the precision of small late-step divergences.
+The \(P'_z\) topology is still an unverified interpretation, so these results
+do not establish exact reproduction of the paper's SG fixed distributions or
+phase diagram.

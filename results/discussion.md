@@ -67,23 +67,49 @@ mass per equal-width log bin; the probability axis is logarithmic.
 
 ![Transverse R5 SG absolute-coupling distributions at steps 29 and 30](fig3_r5_transverse_sg_absK_overlay.png)
 
-The dominant, large-\(|K|\) peaks overlap closely between steps 29 and 30,
-while the distributions shift right as the mean \(|K|\) grows. The
-small-\(|K|\) portion is much more variable: low-probability bins in the
-lower-\(\log_{10}(1+|K|)\) tail change substantially between the two adjacent
-steps, whereas the high-mass peak changes relatively little. This is a
-qualitative observation from the overlays; no cutoff-specific small-\(|K|\)
-divergence has been calculated. The visual tail variability is not Monte
-Carlo sampling noise: these runs use deterministic weighted histograms. It
-may reflect tail evolution and sensitivity to finite histogram compression
-and bin resolution; the current experiment does not separate those effects.
+In raw coordinates the dominant, large-\(|K|\) peaks overlap closely between
+steps 29 and 30 while the distributions shift right as mean \(|K|\) grows.
+The small-\(|K|\) tail looked substantially more variable in this raw view.
+Since the positive side is expected to grow during SG flow, we repeated the
+comparison after normalizing each directional distribution at each step by
+its own \(\langle|K|\rangle\). The step-29 and step-30 normalized-magnitude
+curves nearly coincide across the plotted range, including the low-magnitude
+tail. Thus most of the apparent raw-coordinate change is consistent with
+overall scale growth rather than large changes in normalized shape.
+
+![Mixed R5 SG normalized magnitudes at steps 29 and 30](fig3_r5_mixed_sg_normalized_absK_overlay.png)
+
+![Transverse R5 SG normalized magnitudes at steps 29 and 30](fig3_r5_transverse_sg_normalized_absK_overlay.png)
+
+The normalized-magnitude KL, JS, and Wasserstein distances compare step \(n\)
+against step \(n-1\). At step 30:
+
+| Case | KL \(P_{xy}/P_z\) (nats) | JS \(P_{xy}/P_z\) (nats) | \(W_1\) \(P_{xy}/P_z\) |
+|---|---:|---:|---:|
+| Mixed | \(2.714\times10^{-5}/2.202\times10^{-4}\) | \(6.783\times10^{-6}/5.483\times10^{-5}\) | \(2.263\times10^{-4}/4.597\times10^{-4}\) |
+| Transverse | \(8.017\times10^{-5}/5.437\times10^{-5}\) | \(2.001\times10^{-5}/1.360\times10^{-5}\) | \(2.805\times10^{-4}/2.212\times10^{-4}\) |
+
+Over steps 16–30, the largest median normalized-magnitude JS was
+\(5.483\times10^{-5}\), and the largest median \(W_1\) was
+\(4.597\times10^{-4}\) in normalized log-magnitude coordinates. The remaining
+changes are small at this histogram resolution but nonzero, so this supports
+near-invariance rather than an exact fixed point. The earlier low-\(|K|\)
+variability remains a qualitative feature of the unnormalized plot; the
+normalized comparison does not show comparable step-to-step movement.
+
+![Normalized-magnitude KL, JS, and Wasserstein distances through 30 steps](fig3_r5_sg_normalized_absK_metrics.png)
+
+The raw-tail differences are not Monte Carlo sampling noise: the runs use
+deterministic weighted histograms. Histogram compression and finite bin
+resolution may affect low-probability bins, and this analysis does not
+separate those numerical effects from true tail evolution.
 
 ## Reproducibility and limitations
 
 Run the stability and overlay calculation with:
 
 ```powershell
-python examples\fig3_r5_sg_fixed_distribution.py --metric-csv results\fig3_r5_sg_stability.csv --distribution-plot results\fig3_r5_sg_normalized_distributions.png --metric-plot results\fig3_r5_sg_metrics.png --magnitude-plot-dir results
+python examples\fig3_r5_sg_fixed_distribution.py --metric-csv results\fig3_r5_sg_stability.csv --distribution-plot results\fig3_r5_sg_normalized_distributions.png --metric-plot results\fig3_r5_sg_metrics.png --magnitude-plot-dir results --normalized-magnitude-metric-plot results\fig3_r5_sg_normalized_absK_metrics.png
 ```
 
 KL and JS use smoothed common signed-log histograms spanning \([-30,30]\)
