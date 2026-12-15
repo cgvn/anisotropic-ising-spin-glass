@@ -76,6 +76,21 @@ operation. For example, `numpy.random.default_rng(2026)` makes runs
 reproducible with the same NumPy version and the same sequence of calls.
 Changing sample size or call order changes subsequent random draws.
 
+## Inverse-RG experiment
+
+The reproducible information-loss and inverse-RG experiment is documented in
+[`experiments/inverse_rg/README.md`](experiments/inverse_rg/README.md). It
+compares labeled 27-bond block maps with raw, normalized, and histogram
+representations along fixed-pairing empirical trajectories. Run it from the
+repository root with:
+
+```powershell
+python experiments\inverse_rg\experiment.py
+```
+
+The pilot summary and its interpretation are in
+[`experiments/inverse_rg/results/README.md`](experiments/inverse_rg/results/README.md).
+
 ## Run
 
 Requires Python 3.9+ and NumPy:

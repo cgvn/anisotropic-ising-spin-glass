@@ -44,6 +44,27 @@ class BondTransformTests(unittest.TestCase):
         expected = 1000.0 - 0.5 * np.log(2.0)
         np.testing.assert_allclose(result, [expected, -expected])
 
+    def test_series_decimation_preserves_tiny_effective_couplings(self):
+        small = 1e-12
+        result = decimate(
+            [small, small, 0.0, small], [0.7, -0.7, 0.7, 1000.0]
+        )
+        expected = np.array(
+            [
+                np.arctanh(np.tanh(small) * np.tanh(0.7)),
+                -np.arctanh(np.tanh(small) * np.tanh(0.7)),
+                0.0,
+                small,
+            ]
+        )
+        np.testing.assert_allclose(result, expected, rtol=1e-12, atol=0.0)
+        scalar_result = decimate(small, 0.7)
+        self.assertAlmostEqual(
+            float(scalar_result),
+            float(np.arctanh(np.tanh(small) * np.tanh(0.7))),
+            delta=1e-24,
+        )
+
 
 class InitialDistributionTests(unittest.TestCase):
     def test_binary_distribution_endpoints(self):

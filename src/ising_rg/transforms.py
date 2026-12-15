@@ -38,6 +38,23 @@ def _log_cosh(value: FloatArray) -> FloatArray:
     return absolute + np.log1p(np.exp(-2.0 * absolute)) - np.log(2.0)
 
 
+def _log_sinh_absolute(value: FloatArray) -> FloatArray:
+    absolute = np.abs(value)
+    result = np.empty_like(absolute)
+    small_nonzero = (absolute < 20.0) & (absolute > 0.0)
+    result[small_nonzero] = np.log(absolute[small_nonzero]) + np.log(
+        np.sinh(absolute[small_nonzero]) / absolute[small_nonzero]
+    )
+    large = absolute >= 20.0
+    result[large] = (
+        absolute[large]
+        - np.log(2.0)
+        + np.log1p(-np.exp(-2.0 * absolute[large]))
+    )
+    result[absolute == 0.0] = -np.inf
+    return result
+
+
 def decimate(k1: ArrayLike, k2: ArrayLike) -> FloatArray:
     """Combine two series bonds by tracing out their shared spin.
 
@@ -46,7 +63,29 @@ def decimate(k1: ArrayLike, k2: ArrayLike) -> FloatArray:
     """
     first = _as_finite_array(k1, "k1")
     second = _as_finite_array(k2, "k2")
-    return 0.5 * (_log_cosh(first + second) - _log_cosh(first - second))
+    first, second = np.broadcast_arrays(first, second)
+    result = 0.5 * (_log_cosh(first + second) - _log_cosh(first - second))
+
+    # The log-cosh difference loses relative precision when the exact result
+    # is tiny. Use cosh(a+b)/cosh(a-b) = 1 + 2*sinh(a)*sinh(b)/cosh(a-b)
+    # in that regime; log magnitudes avoid overflow for the larger operand.
+    small_operand = np.minimum(np.abs(first), np.abs(second)) < 1e-4
+    if np.any(small_operand):
+        mask = np.asarray(small_operand).reshape(-1)
+        a = first.reshape(-1)[mask]
+        b = second.reshape(-1)[mask]
+        log_ratio_magnitude = (
+            np.log(2.0)
+            + _log_sinh_absolute(a)
+            + _log_sinh_absolute(b)
+            - _log_cosh(a - b)
+        )
+        ratio_magnitude = np.exp(log_ratio_magnitude)
+        signed_ratio = np.sign(a) * np.sign(b) * ratio_magnitude
+        result_values = result.reshape(-1).copy()
+        result_values[mask] = 0.5 * np.log1p(signed_ratio)
+        result = result_values.reshape(result.shape)
+    return result
 
 
 def _sampled_convolution(transform, first, second, sample_size, rng):
